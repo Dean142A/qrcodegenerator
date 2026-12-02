@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-debug.log
+
+# Build
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Prisma
+prisma/migrations/
+
+# Misc
+.DS_Store
+*.log
+coverage/
+
+# Old source snapshot
+*.tar.gz

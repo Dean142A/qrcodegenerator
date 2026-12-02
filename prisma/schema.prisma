@@ -1,0 +1,76 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum QrType {
+  STATIC
+  DYNAMIC
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  BLOCKED
+}
+
+model QrCode {
+  id             String   @id @default(uuid())
+  originalUrl    String
+  slug           String?  @unique
+  type           QrType
+  manageToken    String   @unique
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  clicks         Int      @default(0)
+  creatorIp      String?
+  creatorCountry String?
+  userAgent      String?
+  email          String?
+  isBlocked      Boolean  @default(false)
+  clickEvents    ClickEvent[]
+  manageViews    ManageViewEvent[]
+  reports        Report[]
+}
+
+model ClickEvent {
+  id        String   @id @default(uuid())
+  qrId      String
+  country   String?
+  device    String?
+  browser   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+  qr        QrCode   @relation(fields: [qrId], references: [id], onDelete: Cascade)
+}
+
+model ManageViewEvent {
+  id        String   @id @default(uuid())
+  qrId      String
+  ipAddress String?
+  country   String?
+  createdAt DateTime @default(now())
+  qr        QrCode   @relation(fields: [qrId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id        String       @id @default(uuid())
+  qrId      String
+  reason    String
+  email     String?
+  status    ReportStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  qr        QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
